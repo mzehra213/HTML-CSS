@@ -1,0 +1,277 @@
+/* styles.css
+   Modern, mobile-first Login & Register card
+   No JavaScript — tab switching uses radio inputs and :checked selectors.
+*/
+
+/* -----------------------
+   Variables & base styles
+   ----------------------- */
+:root{
+  --bg:#f3f6fb;
+  --card-bg: rgba(255,255,255,0.9);
+  --accent-1: #6c5ce7;
+  --accent-2: #00b894;
+  --muted:#6b7280;
+  --text:#0f172a;
+  --radius:14px;
+  --gap:1rem;
+  --card-width:920px;
+  --max-form-width:420px;
+  --transition:300ms cubic-bezier(.2,.9,.3,1);
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background: linear-gradient(180deg, #eef3ff 0%, #f6fbff 100%);
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  line-height:1.4;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:2rem;
+}
+
+/* Page container */
+.page{width:100%; max-width:1200px; margin:auto}
+
+/* Card wrapper centers the card both axes */
+.card-wrapper{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:70vh;
+}
+
+/* Hide the raw radio inputs visually but keep them accessible */
+.tab-input{
+  position:absolute;
+  left:-9999px;
+  opacity:0;
+  pointer-events:none;
+}
+
+/* Card */
+.card{
+  width:100%;
+  max-width:var(--card-width);
+  display:grid;
+  grid-template-columns: 1fr; /* becomes two cols on larger screens */
+  background:var(--card-bg);
+  border-radius:var(--radius);
+  box-shadow: 0 10px 30px rgba(20,30,60,0.08);
+  overflow:hidden;
+  backdrop-filter: blur(6px);
+}
+
+/* Left illustration panel (hidden on small screens) */
+.card-panel{
+  display:none;
+  padding:2.5rem;
+  align-items:center;
+  justify-content:center;
+}
+.panel-content{max-width:280px}
+.panel-illustration{display:block; margin-bottom:1rem}
+.panel-title{margin:0 0 .25rem 0; font-size:1.25rem; font-weight:600}
+.panel-sub{color:var(--muted); margin:0; font-size:.95rem}
+
+/* Form area */
+.form-area{padding:1.25rem 1.25rem}
+.card-header{
+  display:flex;
+  align-items:center;
+  gap:.75rem;
+  margin-bottom:1rem;
+}
+.logo{width:36px;height:36px; display:flex; align-items:center; justify-content:center; color:var(--accent-1)}
+.card-title{font-size:1rem; margin:0 0 0 0; font-weight:700; letter-spacing:.2px}
+
+/* Tab switcher (labels act like tabs) */
+.tab-switch{margin-left:auto; display:flex; gap:.25rem}
+.tab{
+  padding:.35rem .7rem;
+  border-radius:999px;
+  font-size:.9rem;
+  cursor:pointer;
+  user-select:none;
+  border:1px solid transparent;
+  transition:var(--transition);
+  background:transparent;
+}
+.tab:focus{outline:3px solid rgba(99,102,241,0.12); outline-offset:2px}
+
+/* Forms container that will animate switching */
+.forms{
+  position:relative;
+  min-height:360px;
+  overflow:hidden;
+}
+
+/* Each form */
+.form{
+  width:100%;
+  max-width:var(--max-form-width);
+  padding:0.75rem 0;
+  margin:0;
+  position:absolute;
+  inset:0 auto 0 0;
+  left:50%;
+  transform:translateX(-50%);
+  transition: transform var(--transition), opacity var(--transition);
+  opacity:1;
+}
+
+/* Default: show login, hide register using transform/opacity */
+.form-register{
+  opacity:0;
+  pointer-events:none;
+  transform: translateX(30px);
+}
+
+/* When register tab is checked, swap visibility */
+#tab-register:checked ~ .card .forms .form-register {
+  opacity:1;
+  pointer-events:auto;
+  transform: translateX(0);
+}
+#tab-register:checked ~ .card .forms .form-login {
+  opacity:0;
+  pointer-events:none;
+  transform: translateX(-30px);
+}
+
+/* Also style which tab looks active */
+#tab-login:checked ~ .card .card-header .tab-switch label[for="tab-login"],
+#tab-register:checked ~ .card .card-header .tab-switch label[for="tab-register"] {
+  /* This simple selector won't find labels — use general rules below instead */
+}
+
+/* Trick: style tabs based on radio state by selecting following sibling .card then descendant labels */
+#tab-login:checked ~ .card .tab-switch label[for="tab-login"],
+#tab-register:checked ~ .card .tab-switch label[for="tab-register"]{
+  background: linear-gradient(90deg,var(--accent-1),var(--accent-2));
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(50,60,120,0.08);
+}
+
+/* Non-active tab appearance */
+.tab:not(:focus){
+  color:var(--muted);
+}
+
+/* Form controls */
+.form-group{margin-bottom:.85rem}
+label{display:block; font-size:.9rem; margin-bottom:.35rem}
+.input-wrap{
+  position:relative;
+  display:flex;
+  align-items:center;
+}
+.input-wrap input{
+  width:100%;
+  padding:.75rem .9rem .75rem 3.2rem; /* room for icon */
+  border-radius:10px;
+  border:1px solid #e6e9f2;
+  background:transparent;
+  font-size:0.95rem;
+  transition:box-shadow 180ms, transform 120ms, border-color 180ms;
+}
+.input-wrap input::placeholder{color:#9aa3b2}
+
+/* icon positioned inside input */
+.input-icon{
+  position:absolute;
+  left:.75rem;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:1.6rem;
+  height:1.6rem;
+  color:var(--muted);
+  pointer-events:none;
+}
+
+/* Focus styles for accessibility */
+.input-wrap input:focus{
+  outline:none;
+  border-color: rgba(108,92,231,0.9);
+  box-shadow: 0 6px 20px rgba(108,92,231,0.08);
+  transform:translateY(-1px);
+}
+
+/* small error text (CSS class only) */
+.form-error{
+  margin:0.4rem 0 0 0;
+  color:#e55353;
+  font-size:.85rem;
+  display:none; /* hidden by default; add a class in server/js to show when needed */
+}
+.form-error.show{display:block}
+
+/* Row style (e.g., remember + forgot) */
+.form-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  margin-bottom:1rem;
+}
+.checkbox{display:inline-flex; align-items:center; gap:.5rem; font-size:.92rem; color:var(--muted)}
+.checkbox input{width:1rem; height:1rem}
+
+/* buttons */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.5rem;
+  padding:.78rem 1rem;
+  border-radius:10px;
+  border:0;
+  cursor:pointer;
+  font-weight:600;
+  font-size:.95rem;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+  width:100%;
+}
+.btn:active{transform:scale(.995)}
+.btn-primary{
+  background: linear-gradient(90deg,var(--accent-1),var(--accent-2));
+  color:white;
+  box-shadow: 0 8px 24px rgba(108,92,231,0.12);
+}
+.btn-primary:hover{transform:translateY(-2px); box-shadow: 0 14px 36px rgba(108,92,231,0.12)}
+
+/* alt text and link */
+.alt-text{margin-top:1rem; font-size:.9rem; color:var(--muted)}
+.alt-link{color:var(--accent-1); cursor:pointer; text-decoration:underline dotted;}
+
+/* tiny forgot link */
+.forgot{font-size:.9rem; color:var(--muted); text-decoration:none}
+.forgot:hover{text-decoration:underline}
+
+/* Small responsive tweaks */
+@media (min-width:820px){
+  .card{
+    grid-template-columns: 1fr 1fr;
+  }
+  .card-panel{display:flex}
+  .form-area{padding:2rem 2.25rem}
+  .forms{min-height:420px}
+  .form{left:0; transform:none; position:relative; max-width:100%}
+  .form-register{position:relative; opacity:0; transform:none; pointer-events:none}
+  /* When register checked, show register form and hide login using transforms and absolute positioning */
+  #tab-register:checked ~ .card .form-area .forms .form-login{display:none}
+  #tab-register:checked ~ .card .form-area .forms .form-register{display:block; opacity:1; pointer-events:auto}
+  /* Ensure both are block-level inside wide layout (we swap display rather than animate) */
+}
+
+/* Accessibility: focus visible for tab labels */
+.tab:focus-visible{box-shadow:0 6px 18px rgba(16,24,40,0.06); border:1px solid rgba(16,24,40,0.06)}
+
